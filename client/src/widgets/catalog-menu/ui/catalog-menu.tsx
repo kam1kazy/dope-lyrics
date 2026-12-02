@@ -15,6 +15,7 @@ import {
   Search,
   Shuffle,
   Sparkles,
+  WandSparkles,
 } from 'lucide-react';
 import {
   useCallback,
@@ -46,8 +47,18 @@ import {
   type SectionSearchHit,
 } from '@/features/catalog-search';
 import { CatalogStatsPanel } from '@/features/catalog-stats';
+import {
+  FromScratchPage,
+  ScratchResultPane,
+  useScratchSession,
+} from '@/features/from-scratch';
 import { ArtistList, ArtistPane } from '@/features/reference-shelf';
-import { TrackTextsList, TrackTextView } from '@/features/track-texts';
+import {
+  parseFilters,
+  parseReferences,
+  TrackTextsList,
+  TrackTextView,
+} from '@/features/track-texts';
 import {
   type IProfile,
   PROFILE,
@@ -69,6 +80,7 @@ import {
   DEFAULT_LIST_SECTION_FILTERS,
   hasActiveCatalogSectionFilters,
 } from '@/shared/lib/catalog-section-filters';
+import { usePersistedState } from '@/shared/lib/persisted-state';
 import { usePlayback } from '@/shared/lib/playback/playback-context';
 import {
   EMPTY_REFERENCE_FILTER,
@@ -88,7 +100,12 @@ type CatalogSection = CatalogMenuSection;
 
 type FilterableSection = Exclude<
   CatalogSection,
-  'profile' | 'generator' | 'history' | 'references' | 'ai-settings'
+  | 'profile'
+  | 'generator'
+  | 'from-scratch'
+  | 'history'
+  | 'references'
+  | 'ai-settings'
 >;
 
 type MenuItem = {
@@ -106,6 +123,7 @@ const MENU_ITEMS: MenuItem[] = [
   { id: 'stats', label: 'Сводка', icon: ChartColumn },
   { id: 'references', label: 'Эталоны', icon: Sparkles },
   { id: 'generator', label: 'Генератор', icon: Shuffle },
+  { id: 'from-scratch', label: 'С нуля', icon: WandSparkles },
   { id: 'ai-settings', label: 'Настройки ИИ', icon: Bot },
 ];
 
@@ -117,6 +135,7 @@ const SECTION_TITLES: Record<CatalogSection, string> = {
   history: 'История карусели',
   stats: 'Сводка',
   generator: 'Генератор',
+  'from-scratch': 'С нуля',
   references: 'Эталоны',
   'ai-settings': 'Настройки ИИ',
 };
@@ -146,6 +165,9 @@ export function CatalogMenu() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [textsOpen, setTextsOpen] = useState(false);
   const [selectedTextId, setSelectedTextId] = useState<number | null>(null);
+  const [selectedScratchTextId, setSelectedScratchTextId] = useState<
+    number | null
+  >(null);
   const [selectedArtistId, setSelectedArtistId] = useState<number | null>(null);
   const { data: profileData } = useQuery<{ profile: IProfile }>(PROFILE);
   const isOwner = profileData?.profile.role === 'OWNER';
@@ -153,11 +175,33 @@ export function CatalogMenu() {
   const [generatorForm, setGeneratorForm] = useState<TrackFormQuotas>(
     DEFAULT_TRACK_FORM_QUOTAS
   );
-  const [hideAdlibs, setHideAdlibs] = useState(false);
+  const [hideAdlibs, setHideAdlibs] = usePersistedState(
+    'dope-lyrics.generator-hide-adlibs',
+    false,
+    (stored) => stored === true
+  );
   const [generatorFilters, setGeneratorFilters] =
-    useState<CatalogSectionFilters>(DEFAULT_GENERATOR_SECTION_FILTERS);
+    usePersistedState<CatalogSectionFilters>(
+      'dope-lyrics.generator-filters',
+      DEFAULT_GENERATOR_SECTION_FILTERS,
+      parseFilters
+    );
   const [generatorReferences, setGeneratorReferences] =
-    useState<ReferenceFilter>(EMPTY_REFERENCE_FILTER);
+    usePersistedState<ReferenceFilter>(
+      'dope-lyrics.generator-references',
+      EMPTY_REFERENCE_FILTER,
+      parseReferences
+    );
+  const [scratchReferences, setScratchReferences] =
+    usePersistedState<ReferenceFilter>(
+      'dope-lyrics.scratch-references',
+      EMPTY_REFERENCE_FILTER,
+      parseReferences
+    );
+  const scratchSession = useScratchSession((id) => {
+    setSelectedScratchTextId(id);
+    setTextsOpen(true);
+  });
   const [selectedCollage, setSelectedCollage] = useState<ILyricCollage | null>(
     null
   );
@@ -337,6 +381,7 @@ export function CatalogMenu() {
     renderedSection &&
     renderedSection !== 'profile' &&
     renderedSection !== 'generator' &&
+    renderedSection !== 'from-scratch' &&
     renderedSection !== 'history' &&
     renderedSection !== 'references' &&
     renderedSection !== 'ai-settings'
@@ -365,9 +410,16 @@ export function CatalogMenu() {
     );
   const artistOpen =
     renderedSection === 'references' && selectedArtistId !== null;
-  const sidePaneOpen = filtersOpen || historyOpen || textsOpen || artistOpen;
+  const scratchOpen =
+    renderedSection === 'from-scratch' && scratchSession.paneOpen;
+  const sidePaneOpen =
+    filtersOpen || historyOpen || textsOpen || artistOpen || scratchOpen;
   const visibleMenuItems = MENU_ITEMS.filter(
-    (item) => (item.id !== 'ai-settings' && item.id !== 'references') || isOwner
+    (item) =>
+      (item.id !== 'ai-settings' &&
+        item.id !== 'references' &&
+        item.id !== 'from-scratch') ||
+      isOwner
   );
 
   const handleLogout = () => {
@@ -570,6 +622,11 @@ export function CatalogMenu() {
                         return;
                       }
 
+                      if (scratchOpen) {
+                        scratchSession.closePane();
+                        return;
+                      }
+
                       activeSectionRef.current = null;
                       setActiveSection(null);
                       closeSearch();
@@ -611,6 +668,24 @@ export function CatalogMenu() {
                             likedOnly && 'fill-rose-400 text-rose-400'
                           )}
                         />
+                      </Button>
+                    </Hint>
+                  ) : null}
+                  {renderedSection === 'from-scratch' && isOwner ? (
+                    <Hint label="Сохранённые тексты «С нуля»">
+                      <Button
+                        type="button"
+                        variant={textsOpen ? 'secondary' : 'ghost'}
+                        size="icon"
+                        className="ml-auto size-8"
+                        aria-label="Тексты «С нуля»"
+                        aria-pressed={textsOpen}
+                        disabled={scratchOpen}
+                        onClick={() => {
+                          setTextsOpen((open) => !open);
+                        }}
+                      >
+                        <FileText className="size-4" />
                       </Button>
                     </Hint>
                   ) : null}
@@ -747,6 +822,27 @@ export function CatalogMenu() {
                         likedOnly={likedOnly}
                         onPlay={closeMenu}
                       />
+                    ) : renderedSection === 'from-scratch' &&
+                      isOwner &&
+                      selectedScratchTextId !== null ? (
+                      <TrackTextView
+                        id={selectedScratchTextId}
+                        onClose={() => {
+                          setSelectedScratchTextId(null);
+                        }}
+                        onApplySettings={() => undefined}
+                      />
+                    ) : renderedSection === 'from-scratch' && isOwner ? (
+                      <FromScratchPage
+                        form={generatorForm}
+                        references={scratchReferences}
+                        onFormChange={(next) => {
+                          setGeneratorForm(next);
+                          writeGeneratorForm(next);
+                        }}
+                        onReferencesChange={setScratchReferences}
+                        session={scratchSession}
+                      />
                     ) : renderedSection === 'ai-settings' ? (
                       <AiSettingsPanel />
                     ) : renderedSection === 'references' ? (
@@ -821,8 +917,17 @@ export function CatalogMenu() {
                             setSelectedArtistId(null);
                           }}
                         />
+                      ) : scratchOpen ? (
+                        <ScratchResultPane session={scratchSession} />
+                      ) : renderedSection === 'from-scratch' && textsOpen ? (
+                        <TrackTextsList
+                          scratch
+                          selectedId={selectedScratchTextId}
+                          onSelect={setSelectedScratchTextId}
+                        />
                       ) : renderedSection === 'generator' && textsOpen ? (
                         <TrackTextsList
+                          scratch={false}
                           selectedId={selectedTextId}
                           onSelect={setSelectedTextId}
                         />
