@@ -51,9 +51,22 @@ export type ScratchPickedReference = {
   title: string | null;
 };
 
-/** Настройки текста «С нуля»: в генератор не возвращаются. */
+export const SCRATCH_MODES = ['ANCHORS', 'SHELF'] as const;
+
+export type ScratchMode = (typeof SCRATCH_MODES)[number];
+
+export const SCRATCH_MODE_LABELS: Record<ScratchMode, string> = {
+  ANCHORS: 'Якоря',
+  SHELF: 'Приёмы',
+};
+
+export const parseScratchMode = (value: unknown): ScratchMode | null =>
+  SCRATCH_MODES.find((mode) => mode === value) ?? null;
+
+/** Настройки текста «С нуля»: в генератор не возвращаются. `mode = null` — текст до режимов. */
 export type ScratchTextGeneration = {
   kind: 'scratch';
+  mode: ScratchMode | null;
   form: TrackFormQuotas;
   facets: ScratchFacets;
   references: ReferenceFilter;
@@ -116,12 +129,12 @@ const pickIds = (value: unknown): number[] =>
       ]
     : [];
 
-const parseReferences = (value: unknown): ReferenceFilter =>
+export const parseReferences = (value: unknown): ReferenceFilter =>
   isRecord(value)
     ? { artistIds: pickIds(value.artistIds), textIds: pickIds(value.textIds) }
     : { ...EMPTY_REFERENCE_FILTER };
 
-const parseFilters = (value: unknown): CatalogSectionFilters => {
+export const parseFilters = (value: unknown): CatalogSectionFilters => {
   const defaults = DEFAULT_GENERATOR_SECTION_FILTERS;
 
   if (!isRecord(value)) {
@@ -227,6 +240,16 @@ const parsePicked = (value: unknown): ScratchPickedReference[] =>
       )
     : [];
 
+export const parseFacets = (value: unknown): ScratchFacets => {
+  const facets = isRecord(value) ? value : {};
+
+  return {
+    moods: pickMany(facets.moods, LYRIC_MOODS),
+    deliveries: pickMany(facets.deliveries, LYRIC_DELIVERIES),
+    energies: pickMany(facets.energies, LYRIC_ENERGIES),
+  };
+};
+
 /** Настройки текста «С нуля»; `null` — у текста другие настройки или их нет. */
 export const parseScratchGeneration = (
   raw: string | null
@@ -236,16 +259,11 @@ export const parseScratchGeneration = (
     return null;
   }
 
-  const facets = isRecord(parsed.facets) ? parsed.facets : {};
-
   return {
     kind: 'scratch',
+    mode: parseScratchMode(parsed.mode),
     form: parseForm(parsed.form),
-    facets: {
-      moods: pickMany(facets.moods, LYRIC_MOODS),
-      deliveries: pickMany(facets.deliveries, LYRIC_DELIVERIES),
-      energies: pickMany(facets.energies, LYRIC_ENERGIES),
-    },
+    facets: parseFacets(parsed.facets),
     references: parseReferences(parsed.references),
     picked: parsePicked(parsed.picked),
   };
@@ -345,6 +363,7 @@ const formSummary = (form: TrackFormQuotas): string =>
     .join(', ') || 'пустая форма';
 
 export type ScratchGenerationSummary = {
+  mode: string | null;
   form: string;
   facets: string[];
   references: string[];
@@ -355,6 +374,9 @@ export const summarizeScratchGeneration = (
   generation: ScratchTextGeneration,
   liveTextIds: ReadonlySet<number> | null = null
 ): ScratchGenerationSummary => ({
+  mode: generation.mode
+    ? SCRATCH_MODE_LABELS[generation.mode].toLowerCase()
+    : null,
   form: formSummary(generation.form),
   facets: [
     ...labelled('настроение', generation.facets.moods, LYRIC_MOOD_LABELS),

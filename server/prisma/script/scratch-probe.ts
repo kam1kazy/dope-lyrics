@@ -5,7 +5,10 @@ import { parseArgs } from 'util';
 import { prisma } from '~/infrastructure/prisma';
 import { isAiConfigured } from '~/modules/ai/model/polza.client';
 import { findCloseLines } from '~/modules/ai/scratch/close';
-import { SCRATCH_FRAME_VERSION } from '~/modules/ai/scratch/frame';
+import {
+  isScratchMode,
+  SCRATCH_FRAME_VERSIONS,
+} from '~/modules/ai/scratch/frame';
 import { hasLink } from '~/modules/ai/scratch/pick';
 import {
   buildScratchRequest,
@@ -24,7 +27,7 @@ const OUT_DIR = path.resolve(__dirname, '../../.ai-probe/scratch');
 const USAGE = [
   'Прогон «С нуля» тем же запросом, что в приложении.',
   '',
-  'bun run ai:scratch --themes themes.json [--pick | --dry] [-n 3] [--only t1] [--prompt файл.txt] [--artist 3] [--text 12] [--label rc1]',
+  'bun run ai:scratch --themes themes.json [--pick | --dry] [-n 3] [--only t1] [--prompt файл.txt] [--artist 3] [--text 12] [--label rc1] [--seed 1] [--system файл.txt] [--mode anchors]',
   '',
   '  --themes         JSON: [{ "id": "t1", "theme": "…", "facets": { "moods": [...], "deliveries": [...], "energies": [...] }, "form"?: {...} }]',
   '  --only           id темы из файла, можно несколько',
@@ -34,6 +37,9 @@ const USAGE = [
   '  --prompt         файл с промптом вместо текущего; пустой файл — без портрета',
   '  --artist/--text  фильтр «Артисты» / «Тексты», можно несколько',
   '  --label          метка файлов (по умолчанию версия рамки)',
+  '  --seed           зерно подбора: прогон i берёт seed + i, одна склейка для разных вариантов',
+  '  --system         файл с системной частью вместо рамки — проверить правило до правки кода',
+  '  --mode           shelf («Приёмы») или anchors («Якоря», по умолчанию)',
   '',
   'Без --pick и --dry зовёт polza — только по слову автора. Файлы — в server/.ai-probe/scratch/<тема>/.',
 ].join('\n');
@@ -49,6 +55,9 @@ const { values } = parseArgs({
     artist: { type: 'string', multiple: true },
     text: { type: 'string', multiple: true },
     label: { type: 'string' },
+    seed: { type: 'string' },
+    system: { type: 'string' },
+    mode: { type: 'string', default: 'anchors' },
     help: { type: 'boolean', short: 'h', default: false },
   },
 });
@@ -100,7 +109,23 @@ const readThemes = (file: string): ProbeTheme[] => {
   });
 };
 
+/** mulberry32: одинаковое зерно — одинаковая склейка. */
+const seeded = (seed: number) => {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let next = Math.imul(state ^ (state >>> 15), 1 | state);
+    next = (next + Math.imul(next ^ (next >>> 7), 61 | next)) ^ next;
+    return ((next ^ (next >>> 14)) >>> 0) / 4294967296;
+  };
+};
+
 const runs = Number(values.n);
+const seed = values.seed === undefined ? undefined : Number(values.seed);
+const system = values.system
+  ? fs.readFileSync(values.system, 'utf8')
+  : undefined;
+const mode = values.mode.toUpperCase();
 const artistIds = (values.artist ?? []).map(Number);
 const textIds = (values.text ?? []).map(Number);
 
@@ -108,7 +133,9 @@ if (
   values.help ||
   !values.themes ||
   [...artistIds, ...textIds].some((id) => !Number.isInteger(id)) ||
+  !isScratchMode(mode) ||
   !Number.isInteger(runs) ||
+  (seed !== undefined && !Number.isInteger(seed)) ||
   runs < 1
 ) {
   console.log(USAGE);
@@ -140,7 +167,8 @@ const options: ScratchOptions = {
     ? { id: null, text: fs.readFileSync(values.prompt, 'utf8') }
     : undefined,
 };
-const label = values.label ?? SCRATCH_FRAME_VERSION;
+const frameVersion = SCRATCH_FRAME_VERSIONS[mode];
+const label = values.label ?? frameVersion;
 
 for (const item of themes) {
   const dir = path.join(OUT_DIR, item.id);
@@ -150,12 +178,16 @@ for (const item of themes) {
     form: item.form,
     facets: item.facets,
     references: { artistIds, textIds },
+    mode,
   };
 
   if (values.pick) {
     const report: string[] = [`=== ${item.id}: ${item.theme}`];
     for (let run = 1; run <= runs; run += 1) {
-      const request = await buildScratchRequest(owner.id, input, options);
+      const request = await buildScratchRequest(owner.id, input, {
+        ...options,
+        random: seed === undefined ? undefined : seeded(seed + run - 1),
+      });
       report.push(`  прогон ${run}`);
       for (const part of request.parts.slice(0, SECOND_HOOK_INDEX)) {
         if (part.chunks.length === 0) {
@@ -180,23 +212,27 @@ for (const item of themes) {
     sources
       .map(({ artistName, title }) => `${artistName} — «${title ?? '—'}»`)
       .join('; ');
-  const request = await buildScratchRequest(owner.id, input, options);
+  const requestFor = async (index: number) => {
+    const built = await buildScratchRequest(owner.id, input, {
+      ...options,
+      random: seed === undefined ? undefined : seeded(seed + index),
+    });
+    return system === undefined ? built : { ...built, system };
+  };
+  const request = await requestFor(0);
   fs.writeFileSync(
     path.join(dir, `${label}.request.txt`),
-    `FRAME ${SCRATCH_FRAME_VERSION}\nИСТОЧНИКИ ${sourcesLine(request.sources)}\n\n=== SYSTEM\n${request.system}\n\n=== USER\n${request.user}\n`
+    `FRAME ${frameVersion}\nИСТОЧНИКИ ${sourcesLine(request.sources)}\n\n=== SYSTEM\n${request.system}\n\n=== USER\n${request.user}\n`
   );
 
   if (values.dry) {
-    console.log(`${item.id}: запрос рамки ${SCRATCH_FRAME_VERSION} → ${dir}`);
+    console.log(`${item.id}: запрос рамки ${frameVersion} → ${dir}`);
     continue;
   }
 
   const results = await Promise.allSettled(
     Array.from({ length: runs }, async (_, index) => {
-      const fresh =
-        index === 0
-          ? request
-          : await buildScratchRequest(owner.id, input, options);
+      const fresh = index === 0 ? request : await requestFor(index);
       const { value } = await callScratch(owner.id, fresh);
       const close = findCloseLines(value, fresh.chunks)
         .map(

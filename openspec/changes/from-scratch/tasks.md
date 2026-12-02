@@ -57,7 +57,7 @@
 - [x] 9.2 `scratch/pick.ts`: `pickScratchCollage(pool, { facets, theme, quotas, chosenTextIds, artistFilter, random })` — части по `TRACK_FRAME` и `paragraphsForRole`, второй хук — копия; `scoreSample` с ролью части; группы по счёту с перемешиванием; один кусок на текст, до двух на артиста (снято, если выбраны только артисты); выбранные тексты — хотя бы по куску, первыми; связь по куску; пусто — ошибка «На полке нет текстов для склейки»
 - [x] 9.3 `scratch/pick.test.ts` на фикстурах: нарезка по абзацам и окнам, заглушки, хвост; форма «Хит» — 4 куска куплета и 1 хука, второй хук равен первому; куски части из разных текстов; лимит два на артиста и его снятие при фильтре артистов; хук из текста с ролью HOOK; кусок со звонком отброшен, кусок того же текста без звонка берётся; связь в теме; выбранный текст идёт и со связью; дубль совместного трека один раз; пустая полка — ошибка
 - [x] 9.4 `scripts`: `prisma/script/scratch-probe.ts` — `--pick` печатает склейку (части, куски, источник, отметка связи) вместо трёх текстов; `--dry` — запрос варианта Б; флаг `--no-references` убрать
-- [ ] 9.5 Прогон подбора без модели: `--pick -n 2` на шести темах и теме вызова 21; сверка с ручной склейкой `server/.ai-probe/scratch/t21-collage/collage.txt`; таблица кусков автору на пометку «годится / мимо»; итог по критерию из design — в `docs/research/from-scratch.md`
+- [ ] 9.5 Прогон подбора без модели: `--pick -n 2` на шести темах и теме вызова 21; сверка с ручной склейкой `server/.ai-probe/scratch/t21-collage/collage.txt`; таблица кусков автору на пометку «годится / мимо»; итог по критерию из design — в `docs/research/from-scratch.md`. 14.11: грани «чувство + поза» (`t21-feel`) — автор: годится по двум склейкам; на девяти критерий выполнен в двух, обычно по теме 4 из 9
 - [x] 9.6 `scratch/frame.ts`: `SCRATCH_FRAME_VERSION = '2.0.0'`, `buildScratchSystem()` из `COLLAGE_REWRITE_FRAME` с заменами из design (склейка из чужих строк, дословно ни одной, без пункта про дословную строку и про карточки); тест — каждая замена нашла свой пункт, рамка Explore 1.0.0 удалена
 - [x] 9.7 `scratch/request.ts`: склейка → секции `buildRewriteUser` (метки `ROLE_LABELS`, `artists: []`, без блока эталонов); `formatScratchForm` и блок эталонов удалить; тесты в `request.test.ts`
 - [x] 9.8 `scratch/close.ts`: `findCloseLines(answer, collage)` — нормализация, 4 слова подряд или доля общих слов ≥ 0,6; тест на примерах из прогона («факап / red flag» ловится, «твоя вина, полусладкая» — нет)
@@ -65,4 +65,17 @@
 - [x] 9.10 GraphQL-контракт: `ScratchSource`, `ScratchCloseLine`, `ScratchResult { aiText, usageId, sources, collage, close }` вместо `ScratchReference` / `references` в `server/src/graphql/typeDefs.ts`; резолвер в `server/src/graphql/ai.resolvers.ts`; тест доступа остаётся зелёным
 - [ ] 9.11 Прогон рамки чатом: `--dry` на тему 21 и две темы автора, ответы пишет агент, счётчики из design; итог — в `docs/research/from-scratch.md`
 - [x] 9.12 `client/src/features/from-scratch/`: запрос под новый ответ; под ответом источники и кнопка-иконка «Склейка» с `Hint` (свёрнута по умолчанию); подсветка близких строк с исходной строкой и артистом по наведению; `picked` из `sources`
+- [x] 9.14 Рамка «С нуля» 2.1.0 (`scratch/frame.ts`): перевод и калька чужой строки — та же дословная; с английского — одно слово, не фраза; имена, персонажи и отсылки чужого трека — не ядро; из чужой строки — устройство удара, предмет свой. Пункт «Ядро не переводи» заменить. Тест — новые пункты в рамке, старого нет
+- [x] 9.15 `scratch/close.ts`: близко ещё и при двух общих английских словах со строкой склейки или парой соседних; тест на строках из ответа по Travis Scott «TELEKINESIS» 14.11 («Storm и troopers шагают в мой сон» — близко, «Future трубит сквозь дым» — нет: одно слово-ядро разрешено)
+- [x] 9.16 `scratch/pick.ts`: при фильтре текст даёт не больше трёх кусков (`SCRATCH_FILTERED_TEXT_CHUNKS`), лимит на артиста по-прежнему снят; тест — один выбранный текст с шестью кусками даёт три
 - [ ] 9.13 `bun run fix` в `server/` и `client/`, тесты зелёные; каждая законченная задача — свой коммит в `feat/from-scratch`
+
+## 10. Рамки 3.0.0: «Приёмы» и «Якоря»
+
+- [x] 10.1 `server/src/modules/ai/scratch/frame.ts`: `ScratchMode`, `SCRATCH_SHELF_FRAME` (текст rc1), `SCRATCH_ANCHOR_REPLACEMENTS` → «Якоря», `SCRATCH_FRAME_VERSIONS`, `buildScratchSystem(mode)`; замены над рамкой правки удалить; тест — каждая замена нашла пункт, в «Якорях» нет перечня слов и квоты абсурда
+- [x] 10.2 `scratch.service.ts`: `mode` во входе (по умолчанию `ANCHORS`), система и `frameVersion` по режиму; тесты сервиса
+- [x] 10.3 GraphQL: `enum ScratchMode`, аргумент `mode` у `writeFromScratch`
+- [x] 10.4 `scratch-probe.ts`: `--mode shelf|anchors`
+- [x] 10.5 Клиент: переключатель «Приёмы / Якоря» в `from-scratch-page.tsx` (localStorage), `mode` в запросе и в `generation`; разбор и сводка в `track-texts/lib/generation.ts`, тест
+- [x] 10.6 Прогон кодом: `t4-moscow`, `t2-mic`, `--mode anchors -n 2 --seed 2`; итог — в `docs/research/from-scratch-anchors.md`
+- [x] 10.7 `bun run fix` в `server/` и `client/`, тесты зелёные

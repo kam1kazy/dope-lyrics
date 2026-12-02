@@ -53,7 +53,12 @@ import {
   useScratchSession,
 } from '@/features/from-scratch';
 import { ArtistList, ArtistPane } from '@/features/reference-shelf';
-import { TrackTextsList, TrackTextView } from '@/features/track-texts';
+import {
+  parseFilters,
+  parseReferences,
+  TrackTextsList,
+  TrackTextView,
+} from '@/features/track-texts';
 import {
   type IProfile,
   PROFILE,
@@ -75,6 +80,7 @@ import {
   DEFAULT_LIST_SECTION_FILTERS,
   hasActiveCatalogSectionFilters,
 } from '@/shared/lib/catalog-section-filters';
+import { usePersistedState } from '@/shared/lib/persisted-state';
 import { usePlayback } from '@/shared/lib/playback/playback-context';
 import {
   EMPTY_REFERENCE_FILTER,
@@ -159,6 +165,9 @@ export function CatalogMenu() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [textsOpen, setTextsOpen] = useState(false);
   const [selectedTextId, setSelectedTextId] = useState<number | null>(null);
+  const [selectedScratchTextId, setSelectedScratchTextId] = useState<
+    number | null
+  >(null);
   const [selectedArtistId, setSelectedArtistId] = useState<number | null>(null);
   const { data: profileData } = useQuery<{ profile: IProfile }>(PROFILE);
   const isOwner = profileData?.profile.role === 'OWNER';
@@ -166,17 +175,31 @@ export function CatalogMenu() {
   const [generatorForm, setGeneratorForm] = useState<TrackFormQuotas>(
     DEFAULT_TRACK_FORM_QUOTAS
   );
-  const [hideAdlibs, setHideAdlibs] = useState(false);
-  const [generatorFilters, setGeneratorFilters] =
-    useState<CatalogSectionFilters>(DEFAULT_GENERATOR_SECTION_FILTERS);
-  const [generatorReferences, setGeneratorReferences] =
-    useState<ReferenceFilter>(EMPTY_REFERENCE_FILTER);
-  const [scratchReferences, setScratchReferences] = useState<ReferenceFilter>(
-    EMPTY_REFERENCE_FILTER
+  const [hideAdlibs, setHideAdlibs] = usePersistedState(
+    'dope-lyrics.generator-hide-adlibs',
+    false,
+    (stored) => stored === true
   );
+  const [generatorFilters, setGeneratorFilters] =
+    usePersistedState<CatalogSectionFilters>(
+      'dope-lyrics.generator-filters',
+      DEFAULT_GENERATOR_SECTION_FILTERS,
+      parseFilters
+    );
+  const [generatorReferences, setGeneratorReferences] =
+    usePersistedState<ReferenceFilter>(
+      'dope-lyrics.generator-references',
+      EMPTY_REFERENCE_FILTER,
+      parseReferences
+    );
+  const [scratchReferences, setScratchReferences] =
+    usePersistedState<ReferenceFilter>(
+      'dope-lyrics.scratch-references',
+      EMPTY_REFERENCE_FILTER,
+      parseReferences
+    );
   const scratchSession = useScratchSession((id) => {
-    selectSection('generator');
-    setSelectedTextId(id);
+    setSelectedScratchTextId(id);
     setTextsOpen(true);
   });
   const [selectedCollage, setSelectedCollage] = useState<ILyricCollage | null>(
@@ -648,6 +671,24 @@ export function CatalogMenu() {
                       </Button>
                     </Hint>
                   ) : null}
+                  {renderedSection === 'from-scratch' && isOwner ? (
+                    <Hint label="Сохранённые тексты «С нуля»">
+                      <Button
+                        type="button"
+                        variant={textsOpen ? 'secondary' : 'ghost'}
+                        size="icon"
+                        className="ml-auto size-8"
+                        aria-label="Тексты «С нуля»"
+                        aria-pressed={textsOpen}
+                        disabled={scratchOpen}
+                        onClick={() => {
+                          setTextsOpen((open) => !open);
+                        }}
+                      >
+                        <FileText className="size-4" />
+                      </Button>
+                    </Hint>
+                  ) : null}
                   {renderedSection === 'generator' ? (
                     <div
                       className={cn(
@@ -781,6 +822,16 @@ export function CatalogMenu() {
                         likedOnly={likedOnly}
                         onPlay={closeMenu}
                       />
+                    ) : renderedSection === 'from-scratch' &&
+                      isOwner &&
+                      selectedScratchTextId !== null ? (
+                      <TrackTextView
+                        id={selectedScratchTextId}
+                        onClose={() => {
+                          setSelectedScratchTextId(null);
+                        }}
+                        onApplySettings={() => undefined}
+                      />
                     ) : renderedSection === 'from-scratch' && isOwner ? (
                       <FromScratchPage
                         form={generatorForm}
@@ -868,8 +919,15 @@ export function CatalogMenu() {
                         />
                       ) : scratchOpen ? (
                         <ScratchResultPane session={scratchSession} />
+                      ) : renderedSection === 'from-scratch' && textsOpen ? (
+                        <TrackTextsList
+                          scratch
+                          selectedId={selectedScratchTextId}
+                          onSelect={setSelectedScratchTextId}
+                        />
                       ) : renderedSection === 'generator' && textsOpen ? (
                         <TrackTextsList
+                          scratch={false}
                           selectedId={selectedTextId}
                           onSelect={setSelectedTextId}
                         />
