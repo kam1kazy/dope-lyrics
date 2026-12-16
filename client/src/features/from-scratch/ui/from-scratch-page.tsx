@@ -41,9 +41,8 @@ const EMPTY_FACETS: ScratchFacets = { moods: [], deliveries: [], energies: [] };
 
 const SCRATCH_MODE_HINTS: Record<ScratchMode, string> = {
   ANCHORS:
-    'Из склейки берутся самые жирные строки с заменой пары слов, вокруг — свои. Близость к кумирам проверять руками.',
-  SHELF:
-    'Склейка — только полка приёмов и слов: чужих строк в ответе нет, удара меньше.',
+    'Конкретные находки из склейки дают начало новым фразам, образам и ритмам.',
+  SHELF: 'Свободный текст по теме с опорой на язык, звучание и приёмы склейки.',
 };
 
 function FacetChips<T extends string>({
@@ -216,8 +215,8 @@ export function FromScratchPage({
           }}
         />
         <p className="text-muted-foreground text-xs leading-relaxed">
-          Грани подбирают строки полки для склейки. Без граней — случайные
-          куски.
+          Грани влияют на подбор фрагментов и задают настроение и звучание
+          трека.
         </p>
       </div>
 

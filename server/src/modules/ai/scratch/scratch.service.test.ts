@@ -100,10 +100,15 @@ describe('assembleScratchRequest', () => {
       { textId: 11, artistName: 'Платина', title: null },
     ]);
     expect(request.collage).toContain('Бэнтли, Бенз и Бумер');
-    expect(request.user).toContain('Склейка, из которой собрать трек:');
+    expect(request.user).toContain('Склейка с примерами');
+    expect(request.user).toContain('Настроение: бравада');
+    expect(request.user).not.toContain('NOPE');
+    expect(request.user).toContain(
+      '[Куплет] — 16\n[Хук] — 4\n[Куплет] — 16\n[Хук] — 4 (повтор первого хука)'
+    );
     expect(request.user).not.toContain('флекс');
     expect(request.mode).toBe('ANCHORS');
-    expect(request.system).toContain('Как работать со склейкой — якоря:');
+    expect(request.system).toContain('Якоря. Найди');
     expect(request.promptId).toBe(5);
   });
 
@@ -115,9 +120,7 @@ describe('assembleScratchRequest', () => {
     );
 
     expect(request.mode).toBe('SHELF');
-    expect(request.system).toContain(
-      'Дословно из склейки не оставляй ни одной'
-    );
+    expect(request.system).toContain('Приёмы. Прислушайся');
   });
 
   test('пустая полка — ошибка без вызова модели', () => {
@@ -160,6 +163,15 @@ describe('callScratch', () => {
     );
 
     expect(recorded[0]?.frameVersion).toBe(SCRATCH_FRAME_VERSIONS.SHELF);
+  });
+
+  test('подмена системы получает собственный идентификатор в расходах', async () => {
+    await callScratch(1, { ...request, system: 'A' });
+    await callScratch(1, { ...request, system: 'B' });
+    await callScratch(1, { ...request, system: 'A' });
+    expect(recorded[0]?.frameVersion).toMatch(/^custom-[a-f0-9]{64}$/);
+    expect(recorded[0]?.frameVersion).not.toBe(recorded[1]?.frameVersion);
+    expect(recorded[0]?.frameVersion).toBe(recorded[2]?.frameVersion);
   });
 
   test('ошибка провайдера тоже пишется в расход', async () => {

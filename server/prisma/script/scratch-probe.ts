@@ -1,9 +1,13 @@
 import fs from 'fs';
 import path from 'path';
-import { parseArgs } from 'util';
+import { isDeepStrictEqual, parseArgs } from 'util';
 
+import { env } from '~/config/env';
 import { prisma } from '~/infrastructure/prisma';
-import { isAiConfigured } from '~/modules/ai/model/polza.client';
+import {
+  buildCompletionBody,
+  isAiConfigured,
+} from '~/modules/ai/model/polza.client';
 import { findCloseLines } from '~/modules/ai/scratch/close';
 import {
   isScratchMode,
@@ -11,10 +15,17 @@ import {
 } from '~/modules/ai/scratch/frame';
 import { hasLink } from '~/modules/ai/scratch/pick';
 import {
+  collageChunks,
+  collageSources,
+  collageText,
+} from '~/modules/ai/scratch/request';
+import {
   buildScratchRequest,
   callScratch,
   type ScratchFacetsInput,
+  scratchFrameVersion,
   type ScratchOptions,
+  type ScratchRequest,
 } from '~/modules/ai/scratch/scratch.service';
 import {
   DEFAULT_TRACK_FORM_QUOTAS,
@@ -32,8 +43,10 @@ const USAGE = [
   '  --themes         JSON: [{ "id": "t1", "theme": "…", "facets": { "moods": [...], "deliveries": [...], "energies": [...] }, "form"?: {...} }]',
   '  --only           id темы из файла, можно несколько',
   '  --pick           только склейка из полки, модель не вызывать',
-  '  --dry            только записать запрос, модель не вызывать',
-  '  -n               прогонов на тему (по умолчанию 3)',
+  '  --dry            записать каждый запрос без вызова модели',
+  '  --replay файл    вместо --themes: повторить один .request.json с прежним материалом',
+  '  --no-facets      убрать явные грани из сообщения, сохранив подбор',
+  '  -n               прогонов на тему (по умолчанию 3, при --replay 1)',
   '  --prompt         файл с промптом вместо текущего; пустой файл — без портрета',
   '  --artist/--text  фильтр «Артисты» / «Тексты», можно несколько',
   '  --label          метка файлов (по умолчанию версия рамки)',
@@ -47,17 +60,19 @@ const USAGE = [
 const { values } = parseArgs({
   options: {
     themes: { type: 'string' },
+    replay: { type: 'string' },
+    'no-facets': { type: 'boolean', default: false },
     only: { type: 'string', multiple: true },
     pick: { type: 'boolean', default: false },
     dry: { type: 'boolean', default: false },
-    n: { type: 'string', short: 'n', default: '3' },
+    n: { type: 'string', short: 'n' },
     prompt: { type: 'string' },
     artist: { type: 'string', multiple: true },
     text: { type: 'string', multiple: true },
     label: { type: 'string' },
     seed: { type: 'string' },
     system: { type: 'string' },
-    mode: { type: 'string', default: 'anchors' },
+    mode: { type: 'string' },
     help: { type: 'boolean', short: 'h', default: false },
   },
 });
@@ -120,18 +135,26 @@ const seeded = (seed: number) => {
   };
 };
 
-const runs = Number(values.n);
+const runs = Number(values.n ?? (values.replay ? 1 : 3));
 const seed = values.seed === undefined ? undefined : Number(values.seed);
 const system = values.system
   ? fs.readFileSync(values.system, 'utf8')
   : undefined;
-const mode = values.mode.toUpperCase();
+const mode = (values.mode ?? 'anchors').toUpperCase();
 const artistIds = (values.artist ?? []).map(Number);
 const textIds = (values.text ?? []).map(Number);
 
 if (
   values.help ||
-  !values.themes ||
+  Boolean(values.themes) === Boolean(values.replay) ||
+  (values.replay &&
+    (values.pick ||
+      values.prompt ||
+      values.seed ||
+      values.mode ||
+      values.artist ||
+      values.text ||
+      values.only)) ||
   [...artistIds, ...textIds].some((id) => !Number.isInteger(id)) ||
   !isScratchMode(mode) ||
   !Number.isInteger(runs) ||
@@ -148,30 +171,81 @@ if (callsModel && !isAiConfigured()) {
   process.exit(1);
 }
 
-const owner = await prisma.users.findFirst({
-  where: { role: 'OWNER' },
-  orderBy: { id: 'asc' },
-  select: { id: true },
-});
-if (!owner) {
-  console.error('Нет пользователя с ролью OWNER');
-  process.exit(1);
+const bodyFor = (request: ScratchRequest) =>
+  buildCompletionBody({
+    system: request.system,
+    user: request.user,
+    maxTokens: env.AI_MAX_TOKENS,
+  });
+
+type Snapshot = {
+  theme: ProbeTheme;
+  mode: ScratchRequest['mode'];
+  promptId: number | null;
+  parts: ScratchRequest['parts'];
+  facetBlock: string;
+  body: ReturnType<typeof bodyFor>;
+  frameVersion: string;
+  seed?: number;
+};
+
+const restore = (saved: Snapshot): ScratchRequest => {
+  const { parts, mode, promptId, facetBlock, body } = saved;
+  const request = {
+    theme: saved.theme.theme.trim(),
+    mode,
+    promptId,
+    parts,
+    facetBlock,
+    chunks: collageChunks(parts),
+    sources: collageSources(parts),
+    collage: collageText(parts),
+    system: body.messages[0].content,
+    user: body.messages[1].content,
+  };
+  if (!isScratchMode(mode) || !isDeepStrictEqual(bodyFor(request), body)) {
+    throw new Error(
+      'Проверьте формат снимка, модель и лимит токенов. Параметры запроса изменились.'
+    );
+  }
+  return request;
+};
+
+const saved: Snapshot | undefined = values.replay
+  ? JSON.parse(fs.readFileSync(values.replay, 'utf8'))
+  : undefined;
+const owner =
+  saved && !callsModel
+    ? null
+    : await prisma.users.findFirst({
+        where: { role: 'OWNER' },
+        orderBy: { id: 'asc' },
+        select: { id: true },
+      });
+if (!owner && (!saved || callsModel)) {
+  throw new Error('Нет пользователя с ролью OWNER');
 }
 
 const only = new Set(values.only ?? []);
-const themes = readThemes(values.themes).filter(
-  (item) => only.size === 0 || only.has(item.id)
-);
+const themes = saved
+  ? [saved.theme]
+  : readThemes(values.themes!).filter(
+      (item) => only.size === 0 || only.has(item.id)
+    );
 const options: ScratchOptions = {
   prompt: values.prompt
     ? { id: null, text: fs.readFileSync(values.prompt, 'utf8') }
     : undefined,
 };
-const frameVersion = SCRATCH_FRAME_VERSIONS[mode];
-const label = values.label ?? frameVersion;
+const fileName = (name: string) => {
+  if (!name || name === '.' || name === '..' || path.basename(name) !== name) {
+    throw new Error('Некорректное имя темы или метки');
+  }
+  return name;
+};
 
 for (const item of themes) {
-  const dir = path.join(OUT_DIR, item.id);
+  const dir = path.join(OUT_DIR, fileName(item.id));
   fs.mkdirSync(dir, { recursive: true });
   const input = {
     theme: item.theme,
@@ -182,9 +256,10 @@ for (const item of themes) {
   };
 
   if (values.pick) {
+    const label = fileName(values.label ?? SCRATCH_FRAME_VERSIONS[mode]);
     const report: string[] = [`=== ${item.id}: ${item.theme}`];
     for (let run = 1; run <= runs; run += 1) {
-      const request = await buildScratchRequest(owner.id, input, {
+      const request = await buildScratchRequest(owner!.id, input, {
         ...options,
         random: seed === undefined ? undefined : seeded(seed + run - 1),
       });
@@ -208,39 +283,76 @@ for (const item of themes) {
     continue;
   }
 
-  const sourcesLine = (sources: typeof request.sources) =>
+  const sourcesLine = (sources: ScratchRequest['sources']) =>
     sources
       .map(({ artistName, title }) => `${artistName} — «${title ?? '—'}»`)
       .join('; ');
-  const requestFor = async (index: number) => {
-    const built = await buildScratchRequest(owner.id, input, {
-      ...options,
-      random: seed === undefined ? undefined : seeded(seed + index),
-    });
-    return system === undefined ? built : { ...built, system };
-  };
-  const request = await requestFor(0);
-  fs.writeFileSync(
-    path.join(dir, `${label}.request.txt`),
-    `FRAME ${frameVersion}\nИСТОЧНИКИ ${sourcesLine(request.sources)}\n\n=== SYSTEM\n${request.system}\n\n=== USER\n${request.user}\n`
-  );
-
-  if (values.dry) {
-    console.log(`${item.id}: запрос рамки ${frameVersion} → ${dir}`);
-    continue;
-  }
-
   const results = await Promise.allSettled(
     Array.from({ length: runs }, async (_, index) => {
-      const fresh = index === 0 ? request : await requestFor(index);
-      const { value } = await callScratch(owner.id, fresh);
+      const runSeed = saved
+        ? saved.seed
+        : seed === undefined
+          ? undefined
+          : seed + index;
+      const fresh = saved
+        ? restore(saved)
+        : await buildScratchRequest(owner!.id, input, {
+            ...options,
+            random: runSeed === undefined ? undefined : seeded(runSeed),
+          });
+      if (system !== undefined) {
+        fresh.system = system;
+      }
+      if (values['no-facets'] && fresh.facetBlock) {
+        const head = `Тема трека: ${fresh.theme}\n\n`;
+        const prefix = head + fresh.facetBlock + '\n\n';
+        if (!fresh.user.startsWith(prefix)) {
+          throw new Error('Блок граней не найден в снимке');
+        }
+        fresh.user = head + fresh.user.slice(prefix.length);
+        fresh.facetBlock = '';
+      }
+
+      const frameVersion = scratchFrameVersion(fresh);
+      const label = fileName(
+        values.label ??
+          frameVersion +
+            (saved ? '-replay' : '') +
+            (values['no-facets'] ? '-no-facets' : '')
+      );
+      const base = path.join(dir, `${label}-${index + 1}`);
+      const snapshot: Snapshot = {
+        theme: item,
+        seed: runSeed,
+        mode: fresh.mode,
+        frameVersion,
+        promptId: fresh.promptId,
+        parts: fresh.parts,
+        facetBlock: fresh.facetBlock,
+        body: bodyFor(fresh),
+      };
+      fs.writeFileSync(
+        `${base}.request.json`,
+        JSON.stringify(snapshot, null, 2)
+      );
+      if (index === 0) {
+        fs.writeFileSync(
+          path.join(dir, `${label}.request.txt`),
+          `FRAME ${frameVersion}\nИСТОЧНИКИ ${sourcesLine(fresh.sources)}\n\n=== SYSTEM\n${fresh.system}\n\n=== USER\n${fresh.user}\n`
+        );
+      }
+      if (values.dry) {
+        return;
+      }
+
+      const { value } = await callScratch(owner!.id, fresh);
       const close = findCloseLines(value, fresh.chunks)
         .map(
           (item) => `  ${item.line}: ${item.artistName} — ${item.sourceLine}`
         )
         .join('\n');
       fs.writeFileSync(
-        path.join(dir, `${label}-${index + 1}.txt`),
+        `${base}.txt`,
         `ИСТОЧНИКИ ${sourcesLine(fresh.sources)}\nБЛИЗКО\n${close || '  —'}\n\n${value}\n\n=== СКЛЕЙКА\n${fresh.collage}\n`
       );
     })
@@ -253,6 +365,9 @@ for (const item of themes) {
     console.error(
       `${item.id}: ${reason instanceof Error ? reason.message : String(reason)}`
     );
+  }
+  if (failed.length) {
+    process.exitCode = 1;
   }
   console.log(`${item.id}: ${runs - failed.length}/${runs} → ${dir}`);
 }

@@ -1,0 +1,30 @@
+[
+  {
+    "id": "melody",
+    "theme": "Последняя ночь перед переездом",
+    "facets": {
+      "moods": ["LONGING", "TENDERNESS"],
+      "deliveries": ["TUNE", "FLOW"],
+      "energies": ["QUIET"]
+    }
+  },
+  {
+    "id": "flow",
+    "theme": "Город ускоряется, я едва успеваю",
+    "facets": {
+      "moods": ["ANXIETY"],
+      "deliveries": ["FLOW", "TONGUE_TWISTER"],
+      "energies": ["EVEN", "LOUD"]
+    },
+    "form": { "intro": 0, "verse": 8, "hook": 4, "bridge": 0 }
+  },
+  {
+    "id": "punch",
+    "theme": "Меня списали слишком рано",
+    "facets": {
+      "moods": ["BRAVADO", "IRONY"],
+      "deliveries": ["PUNCH"],
+      "energies": ["LOUD"]
+    }
+  }
+]

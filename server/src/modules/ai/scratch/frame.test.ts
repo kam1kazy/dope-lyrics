@@ -1,56 +1,45 @@
-import { describe, expect, test } from 'bun:test';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 
-import {
-  buildScratchSystem,
-  SCRATCH_ANCHOR_REPLACEMENTS,
-  SCRATCH_SHELF_FRAME,
-} from '~/modules/ai/scratch/frame';
+import { expect, test } from 'bun:test';
 
-describe('рамки «С нуля»', () => {
-  test('каждая замена «Якорей» находит свой пункт в «Приёмах»', () => {
-    const lines = SCRATCH_SHELF_FRAME.split('\n');
+import { buildScratchSystem, SCRATCH_MODES } from '~/modules/ai/scratch/frame';
 
-    for (const [from] of SCRATCH_ANCHOR_REPLACEMENTS) {
-      expect(lines).toContain(from);
-    }
-  });
+const archived = {
+  ANCHORS: [
+    'anchors-1.1.0',
+    'e842b11e6428317f7cfd49d357e4d5b23f898785a93e962092851484dcd51b3a',
+  ],
+  SHELF: [
+    '3.1.0',
+    '7f74898f0056e7e01fbaaa9c8ffb57c7a84997a91587b82f41029027a79e9964',
+  ],
+} as const;
 
-  test('«Приёмы» — полка, дословно ни одной строки', () => {
-    const system = buildScratchSystem('SHELF');
-
-    expect(system).toContain('Это не черновик трека, а полка');
-    expect(system).toContain('Дословно из склейки не оставляй ни одной');
-    expect(system).not.toContain('якорь');
-  });
-
-  test('«Якоря» — строка-якорь, хук из куплета, без квоты абсурда', () => {
-    const system = buildScratchSystem('ANCHORS');
-
-    expect(system).toContain('Как работать со склейкой — якоря:');
-    expect(system).toContain('Выбери до шести якорей');
-    expect(system).toContain(
-      'Хук развивай из самого сильного куплетного удара'
+for (const mode of SCRATCH_MODES) {
+  test(`${mode}: архив дословный, новая система без старых квот`, () => {
+    const [version, digest] = archived[mode];
+    const old = readFileSync(
+      new URL(
+        `../../../../prisma/script/scratch/${version}.txt`,
+        import.meta.url
+      ),
+      'utf8'
     );
-    expect(system).toContain('оставь строку без рифмы');
-    expect(system).not.toContain('Дословно из склейки не оставляй ни одной');
-    expect(system).not.toContain('В каждом куплете одна абсурдная строка');
-    expect(system).not.toContain('Пельмени');
+    expect(createHash('sha256').update(old).digest('hex')).toBe(digest);
+    const system = buildScratchSystem(mode);
+    expect(system.length).toBeLessThan(old.length / 2);
+    expect(system).not.toMatch(
+      /двенадцать|четыре строки|звезда своего района|десять ударов|двух-трёх слов/i
+    );
+    expect(system).toContain('Не копируй и не переводи');
+    expect(system).toContain('не калькируй');
   });
+}
 
-  test('студия — один удар на трек, ответ на потерю действием запрещён в обоих режимах', () => {
-    for (const mode of ['SHELF', 'ANCHORS'] as const) {
-      const system = buildScratchSystem(mode);
-
-      expect(system).toContain('не больше одного удара на весь трек');
-      expect(system).toContain('Действием в ответ на потерю герой не отвечает');
-      expect(system).not.toContain('деньгами и музыкой');
-    }
-  });
-
-  test('общие правила одинаковы в обоих режимах', () => {
-    const rule = '- Связь — звонок, сообщения, сеть, экран — не приноси.';
-
-    expect(buildScratchSystem('SHELF')).toContain(rule);
-    expect(buildScratchSystem('ANCHORS')).toContain(rule);
-  });
+test('режимы различают конкретную находку и свободное письмо', () => {
+  expect(buildScratchSystem('ANCHORS')).toContain('Перенеси этот эффект');
+  expect(buildScratchSystem('SHELF')).toContain(
+    'без привязки к отдельным строкам'
+  );
 });

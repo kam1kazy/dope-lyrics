@@ -8,6 +8,7 @@ import {
   buildScratchUser,
   collageSources,
   collageText,
+  formatScratchFacets,
 } from '~/modules/ai/scratch/request';
 
 const chunk = (
@@ -61,13 +62,47 @@ describe('склейка «С нуля» в запросе', () => {
     const user = buildScratchUser({
       theme: 'фальшивая',
       authorPrompt: 'Dope Den',
+      form: { intro: 0, verse: 8, hook: 4, bridge: 0 },
+      facetBlock: formatScratchFacets({
+        moods: ['LONGING', 'IRONY'],
+        deliveries: ['TUNE', 'FLOW', 'PUNCH'],
+        energies: ['QUIET', 'LOUD'],
+      }),
       parts: PARTS,
     });
 
     expect(user).toContain('Тема трека: фальшивая');
     expect(user).toContain('Dope Den');
-    expect(user).toContain('Склейка, из которой собрать трек:\n[Куплет]');
+    expect(user).toContain(
+      '[Куплет] — 32\n[Хук] — 16\n[Куплет] — 32\n[Хук] — 16 (повтор первого хука)'
+    );
+    expect(user).toContain(collageText(PARTS));
+    expect(user).toMatch(/Настроение: тоска.*ирония/);
+    expect(user).toMatch(/Подача: напев.*флоу.*панч/);
+    expect(user).toMatch(/Энергия исполнения: тихая.*напор/);
+    expect(user).toContain('чередовать');
+    expect(user).not.toMatch(/редактор|правк|Платина|Markul/);
     expect(user).not.toContain('Эталон');
     expect(user).not.toContain('Ориентиры этой части');
   });
+});
+
+test('произвольная форма не зависит от наполнения частей, пустые блоки скрыты', () => {
+  const user = buildScratchUser({
+    theme: 'день',
+    authorPrompt: '  ',
+    parts: [],
+    facetBlock: formatScratchFacets({
+      moods: [],
+      deliveries: [],
+      energies: [],
+    }),
+    form: { intro: 1, verse: 2, hook: 0, bridge: 3 },
+  });
+  expect(user).toContain(
+    '[Интро] — 4\n[Куплет] — 8\n[Куплет] — 8\n[Бридж] — 12'
+  );
+  expect(user).not.toMatch(
+    /Хук|повтор первого|Настроение|Подача|Энергия|предпочтения|ориентиры/
+  );
 });

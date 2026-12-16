@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 import { GraphQLError } from 'graphql';
 
 import { env } from '~/config/env';
@@ -29,6 +31,7 @@ import {
   collageChunks,
   collageSources,
   collageText,
+  formatScratchFacets,
 } from '~/modules/ai/scratch/request';
 import {
   isLyricDelivery,
@@ -86,8 +89,10 @@ export const assembleScratchRequest = (
     throw new GraphQLError('В форме трека нет частей');
   }
 
+  const facets = parseFacets(input.facets);
+  const facetBlock = formatScratchFacets(facets);
   const parts = pickScratchCollage(pool, {
-    facets: parseFacets(input.facets),
+    facets,
     theme,
     quotas,
     chosenTextIds: input.references?.textIds ?? [],
@@ -109,7 +114,14 @@ export const assembleScratchRequest = (
     sources: collageSources(parts),
     collage: collageText(parts),
     system: buildScratchSystem(mode),
-    user: buildScratchUser({ theme, authorPrompt: prompt.text, parts }),
+    facetBlock,
+    user: buildScratchUser({
+      theme,
+      authorPrompt: prompt.text,
+      parts,
+      form: quotas,
+      facetBlock,
+    }),
   };
 };
 
@@ -144,12 +156,19 @@ const parseScratch = (text: string): string => {
   return aiText;
 };
 
+export const scratchFrameVersion = (
+  request: Pick<ScratchRequest, 'system' | 'mode'>
+) =>
+  request.system === buildScratchSystem(request.mode)
+    ? SCRATCH_FRAME_VERSIONS[request.mode]
+    : `custom-${createHash('sha256').update(request.system).digest('hex')}`;
+
 export const callScratch = (userId: number, request: ScratchRequest) =>
   callModel(
     {
       userId,
       kind: 'SCRATCH',
-      frameVersion: SCRATCH_FRAME_VERSIONS[request.mode],
+      frameVersion: scratchFrameVersion(request),
       promptId: request.promptId,
       system: request.system,
       user: request.user,
