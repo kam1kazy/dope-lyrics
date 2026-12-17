@@ -1,0 +1,8 @@
+{
+  "started_utc": "2026-12-17T14:09:09.892875+00:00",
+  "elapsed_seconds": 600.152,
+  "http_status": null,
+  "error": "timeout: The read operation timed out",
+  "request_sha256": "1924b6433917ed93c82510d81db37207b843c3605f554c5c921eecee99585f17",
+  "response_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

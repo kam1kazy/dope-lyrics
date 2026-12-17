@@ -1,0 +1,6 @@
+{
+  "basedOn": "experiment-b-1.request.json body",
+  "modified": "reference block",
+  "sha256": "0284f739b84180388841618619149e53416d85d4e3e3ccff4125528cda0d1fc4",
+  "verified": true
+}

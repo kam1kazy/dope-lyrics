@@ -1,0 +1,44 @@
+{
+  "l": {
+    "model": "openai/gpt-6.1-terra",
+    "only_expected_changes": true,
+    "sha256": "a0ace606a5cd52a5dff57d9134505974368dc3a57f5e5310d5172a4cf86c98d3",
+    "topic_check": true
+  },
+  "m": {
+    "model": "openai/gpt-6.1-terra",
+    "only_expected_changes": true,
+    "sha256": "8e9e5d03cb3ccee392ed8a6f1dd07307eade685ee2bac9ba2e378b8518b1fe0e",
+    "topic_check": true
+  },
+  "n": {
+    "model": "openai/gpt-6.3-astra",
+    "only_expected_changes": true,
+    "sha256": "1924b6433917ed93c82510d81db37207b843c3605f554c5c921eecee99585f17",
+    "topic_check": true
+  },
+  "o": {
+    "model": "openai/gpt-6.3-astra",
+    "only_expected_changes": true,
+    "sha256": "0ec0789b9db8ee9099e4ad30801325727732cd517fe21674d2bc4224f687b111",
+    "topic_check": true
+  },
+  "sonnet": {
+    "model": "anthropic/claude-sonnet-5.5",
+    "only_expected_changes": true,
+    "sha256": "0310b66087909c69ae95108809e74169a116e42c9ac04cfb35882032c2b4d3fc",
+    "topic_check": true
+  },
+  "deepseek-flash": {
+    "model": "deepseek/deepseek-v4.1-flash",
+    "only_expected_changes": true,
+    "sha256": "895b50edb73226c0624854561639500d7d9f6977cb9dae5a0ecc1f9b591cc31c",
+    "topic_check": true
+  },
+  "deepseek-pro": {
+    "model": "deepseek/deepseek-v4-pro",
+    "only_expected_changes": true,
+    "sha256": "edf0b26e2315139e7a4f95c70e96a09e38eab4c7b7776660c22956a565e8ef00",
+    "topic_check": true
+  }
+}

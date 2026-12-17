@@ -1,0 +1,20 @@
+{
+  "gemini-hydrogen": {
+    "model": "google/gemini-4-hydrogen",
+    "only_expected_changes": true,
+    "sha256": "e671a9bed88f2c51bb804f6397144e22412ca1d66a6e999e29883bf7df13ed20",
+    "topic_check": true
+  },
+  "gemini-neon": {
+    "model": "google/gemini-4-neon",
+    "only_expected_changes": true,
+    "sha256": "170f51736b95ecbc544f2bd4b29832087668b730ea74fcab6dfb05515f2a9500",
+    "topic_check": true
+  },
+  "gemini-flash": {
+    "model": "google/gemini-3.8-flash",
+    "only_expected_changes": true,
+    "sha256": "4c147d91cd5113898795f87e3d44a0f0f529b7f11b99948d725a266ca82ce061",
+    "topic_check": true
+  }
+}

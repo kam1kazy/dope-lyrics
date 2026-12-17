@@ -1,0 +1,47 @@
+{
+  "gemini-hydrogen": {
+    "matches": {
+      "model": true,
+      "content": true,
+      "reasoning": true,
+      "finish_reason": true,
+      "prompt_tokens": true,
+      "completion_tokens": true,
+      "reasoning_tokens": true,
+      "cost": true
+    },
+    "provider_log_sha256": "73698598ec2cfd0a107b277f83268cc7710b6bb7e630e267266afdf168bfaef2",
+    "log_id": "gen-1797517996-Xf9jKQDvVjrt1Ib2ysH1",
+    "client_id": "gen_2244850197642506241"
+  },
+  "gemini-neon": {
+    "matches": {
+      "model": true,
+      "content": true,
+      "reasoning": true,
+      "finish_reason": true,
+      "prompt_tokens": true,
+      "completion_tokens": true,
+      "reasoning_tokens": true,
+      "cost": true
+    },
+    "provider_log_sha256": "f77dd8db209c84ddb0e62bc05d7b62f9f8207e9b054b4c8f9bafe7d708929571",
+    "log_id": "gen-1797518087-42f18r43oyzNM1iS9l1z",
+    "client_id": "gen_2244850584214204417"
+  },
+  "gemini-flash": {
+    "matches": {
+      "model": true,
+      "content": true,
+      "reasoning": true,
+      "finish_reason": true,
+      "prompt_tokens": true,
+      "completion_tokens": true,
+      "reasoning_tokens": true,
+      "cost": true
+    },
+    "provider_log_sha256": "5e6827c681149fca01b4768cf6df9c0866b0b041cbb8fa5c3c84b7bd59c9e375",
+    "log_id": "gen-1797518222-vxfy0DeOgX1aw5RyknVk",
+    "client_id": "gen_2244851147089145857"
+  }
+}

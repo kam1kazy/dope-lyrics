@@ -1,0 +1,8 @@
+{
+  "started_utc": "2026-12-17T14:33:14.241247+00:00",
+  "elapsed_seconds": 93.034,
+  "http_status": 200,
+  "error": null,
+  "request_sha256": "e671a9bed88f2c51bb804f6397144e22412ca1d66a6e999e29883bf7df13ed20",
+  "response_sha256": "72ea3006d082aa79c4c115136926e013069e191bf07149078af7494ab7b8b391"
+}

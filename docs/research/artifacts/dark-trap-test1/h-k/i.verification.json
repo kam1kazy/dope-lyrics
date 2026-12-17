@@ -1,0 +1,6 @@
+{
+  "basedOn": "experiment-b-1.request.json body",
+  "modified": "facet block",
+  "sha256": "5532f48970d7480cd91946100b7eb873457f198b8ca3fe87ccc6fddd1d21b52d",
+  "verified": true
+}

@@ -1,0 +1,31 @@
+{
+  "status": 200,
+  "error": null,
+  "usageId": 137,
+  "recordError": null,
+  "model": "openai/gpt-6.1-terra",
+  "providerId": "gen_2244835171685658625",
+  "usage": {
+    "prompt_tokens": 3239,
+    "completion_tokens": 2309,
+    "total_tokens": 5548,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1704,
+      "audio_tokens": 0,
+      "image_tokens": null,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 3236,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "server_tool_use": null,
+    "cost_rub": 1.89707245,
+    "cost": 1.89707245,
+    "plugins": null
+  },
+  "latencyMs": 110490
+}
