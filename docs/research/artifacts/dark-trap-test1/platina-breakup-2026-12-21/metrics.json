@@ -1,0 +1,66 @@
+[
+  {
+    "id": "core-base-1",
+    "lines": 16,
+    "vowels": 197,
+    "longLines": 13,
+    "median": 12.0,
+    "parentheticalLines": 11
+  },
+  {
+    "id": "core-base-2",
+    "lines": 16,
+    "vowels": 212,
+    "longLines": 15,
+    "median": 13.5,
+    "parentheticalLines": 11
+  },
+  {
+    "id": "core-rnb-1",
+    "lines": 16,
+    "vowels": 208,
+    "longLines": 15,
+    "median": 13.0,
+    "parentheticalLines": 9
+  },
+  {
+    "id": "core-rnb-2",
+    "lines": 16,
+    "vowels": 184,
+    "longLines": 8,
+    "median": 11.5,
+    "parentheticalLines": 8
+  },
+  {
+    "id": "short-base-1",
+    "lines": 16,
+    "vowels": 213,
+    "longLines": 16,
+    "median": 13.0,
+    "parentheticalLines": 11
+  },
+  {
+    "id": "short-base-2",
+    "lines": 16,
+    "vowels": 219,
+    "longLines": 15,
+    "median": 14.0,
+    "parentheticalLines": 5
+  },
+  {
+    "id": "short-rnb-1",
+    "lines": 16,
+    "vowels": 173,
+    "longLines": 1,
+    "median": 11.0,
+    "parentheticalLines": 8
+  },
+  {
+    "id": "short-rnb-2",
+    "lines": 16,
+    "vowels": 204,
+    "longLines": 15,
+    "median": 13.0,
+    "parentheticalLines": 9
+  }
+]

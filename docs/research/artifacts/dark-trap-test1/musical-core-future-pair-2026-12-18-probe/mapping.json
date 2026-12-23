@@ -1,0 +1,9 @@
+{
+  "source": "docs/research/artifacts/dark-trap-test1/musical-core-future-pair-2026-12-18",
+  "text-1": {
+    "frame": "current ANCHORS anchors-2.0.0",
+    "label": 1,
+    "request_sha256": "167cbcf9063ffeae7d5ad04165a645e6ea3fc23192fc74cd5272cd955e19177b"
+  },
+  "conditional_on_probe_success": true
+}

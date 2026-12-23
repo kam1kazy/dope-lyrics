@@ -1,0 +1,33 @@
+{
+  "source": "docs/research/artifacts/dark-trap-test1/experiment-b-1.request.json",
+  "source_snapshot_sha256": "0507c442214175104f58f78f11463513fe0350d92d4fade89ce32ca820451d92",
+  "execution_order": [
+    {
+      "frame": "current ANCHORS anchors-2.0.0",
+      "label": 1,
+      "request_sha256": "167cbcf9063ffeae7d5ad04165a645e6ea3fc23192fc74cd5272cd955e19177b"
+    },
+    {
+      "frame": "experimental musical-associative core, agreed draft",
+      "label": 2,
+      "request_sha256": "22d3d7d9be692c305f5f70da3adc81647ebb7b357386d942d00f0372c7179e15"
+    }
+  ],
+  "display_order": [
+    1,
+    2
+  ],
+  "verified_only_system_differs": true,
+  "current_system_matches_runtime_and_B": true,
+  "changes_from_B": [
+    "form: 16 verse + 8 chorus",
+    "reference excerpts replaced"
+  ],
+  "reference_tracks": [
+    "Future — Codeine Crazy",
+    "Future — Solo"
+  ],
+  "reference_selection": "One consecutive four-line excerpt per song per section, manually selected from user-provided texts. Order Codeine Crazy, Solo in each section.",
+  "author_prompt": false,
+  "artist_cards": false
+}

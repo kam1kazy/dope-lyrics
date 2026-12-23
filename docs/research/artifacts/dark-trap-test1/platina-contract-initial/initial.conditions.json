@@ -1,0 +1,31 @@
+{
+  "contract": "user-proposed holistic System and User; two discussed System wording refinements",
+  "request_sha256": "c33ad17ed46bbece81f3929a049e6d4cfcecb8a35f4a3122120039521297c580",
+  "reference_excerpts": [
+    {
+      "artist": "Платина",
+      "title": "Плывут",
+      "lines": 7,
+      "source": "docs/research/artifacts/positive-corpus/tracks.txt",
+      "original_order": true
+    },
+    {
+      "artist": "Платина",
+      "title": "Бандана",
+      "lines": 6,
+      "source": "docs/research/artifacts/positive-corpus/tracks.txt",
+      "original_order": true
+    },
+    {
+      "artist": "Платина",
+      "title": "Валентина",
+      "lines": 8,
+      "source": "docs/research/artifacts/positive-corpus/tracks.txt",
+      "original_order": true
+    }
+  ],
+  "author_prompt": false,
+  "artist_cards": false,
+  "form": "verse 16 lines",
+  "planned_requests": 1
+}

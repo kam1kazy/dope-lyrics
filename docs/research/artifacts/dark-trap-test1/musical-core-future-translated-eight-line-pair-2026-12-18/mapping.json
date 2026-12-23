@@ -1,0 +1,32 @@
+{
+  "source": "docs/research/artifacts/dark-trap-test1/musical-core-future-full-eight-line-pair-2026-12-18",
+  "system_for_both": "current ANCHORS anchors-2.0.0",
+  "execution_order": [
+    {
+      "condition": "free development",
+      "label": 1,
+      "request_sha256": "c5bd7d88acd805a9c47707021ad274ba73949d03a43ba51393e69a31fe16b6ab",
+      "original_request_sha256": "d8f891ce53eeae4d93ab2bf128410c4b9a42c526c3273a6159a15c72aac2046b"
+    },
+    {
+      "condition": "concrete recurring ending",
+      "label": 2,
+      "request_sha256": "2a2fc0bfe99cd8dab06f2343cb11c2d57f3f1be33400cb045f51003eba4a5ae8",
+      "original_request_sha256": "709585f08d9526a6761891598052fa99ea8471a4229ca05994a38d219b11e371"
+    }
+  ],
+  "display_order": [
+    1,
+    2
+  ],
+  "verified_only_extra_construction_differs_within_pair": true,
+  "verified_only_reference_block_changed_from_english_full_pair": true,
+  "reference_tracks": [
+    "Future — Codeine Crazy",
+    "Future — Solo"
+  ],
+  "reference_format": "Approximate full Russian translations based on the user-provided texts. All original sections and lyric line counts preserved. No phonetic equivalence claimed.",
+  "same_model_topic_facets_form_and_parameters": true,
+  "author_prompt": false,
+  "artist_cards": false
+}

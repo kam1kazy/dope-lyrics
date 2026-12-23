@@ -1,0 +1,41 @@
+{
+  "label": "B",
+  "startedAt": "2026-12-21T10:05:07.641Z",
+  "finishedAt": "2026-12-21T10:05:30.868Z",
+  "durationMs": 23226,
+  "endpoint": "https://polza.ai/api/v1/chat/completions",
+  "httpStatus": 200,
+  "ok": true,
+  "error": null,
+  "provider": "Polza",
+  "requestedModel": "anthropic/claude-opus-5.5",
+  "responseModel": "anthropic/claude-opus-5.5",
+  "id": "gen_2246232281396178945",
+  "maxTokens": 8192,
+  "messageRoles": [
+    "system",
+    "user"
+  ],
+  "systemChars": 1399,
+  "userChars": 2076,
+  "requestSha256": "09700c9f0e7af884b52a1595cddcaecb455717de63d9960fc4f9c56b70c0402d",
+  "responseSha256": "a207d1be4d7ebd328c2be09194d1719bf6db1a2ca172290e3f6dc2c059d4d103",
+  "responseBytes": 3250,
+  "usage": {
+    "prompt_tokens": 1631,
+    "completion_tokens": 1624,
+    "total_tokens": 3255,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "server_tool_use": null,
+    "cost_rub": 4.73561605,
+    "cost": 4.73561605,
+    "plugins": null
+  },
+  "finishReason": "stop"
+}

@@ -1,0 +1,70 @@
+{
+  "order": [
+    "oil-shared",
+    "atl-shared",
+    "travis-shared",
+    "atl-2",
+    "atl-1",
+    "oil-2",
+    "oil-1",
+    "travis-1",
+    "travis-2"
+  ],
+  "stats": {
+    "atl-1": {
+      "lines": 16,
+      "parenthetical": 6,
+      "distinct": 16,
+      "matches": []
+    },
+    "oil-1": {
+      "lines": 16,
+      "parenthetical": 1,
+      "distinct": 16,
+      "matches": []
+    },
+    "travis-1": {
+      "lines": 16,
+      "parenthetical": 16,
+      "distinct": 16,
+      "matches": []
+    },
+    "oil-shared": {
+      "lines": 16,
+      "parenthetical": 2,
+      "distinct": 15,
+      "matches": []
+    },
+    "travis-shared": {
+      "lines": 16,
+      "parenthetical": 16,
+      "distinct": 16,
+      "matches": []
+    },
+    "atl-shared": {
+      "lines": 16,
+      "parenthetical": 8,
+      "distinct": 16,
+      "matches": []
+    },
+    "travis-2": {
+      "lines": 16,
+      "parenthetical": 16,
+      "distinct": 16,
+      "matches": []
+    },
+    "atl-2": {
+      "lines": 16,
+      "parenthetical": 8,
+      "distinct": 16,
+      "matches": []
+    },
+    "oil-2": {
+      "lines": 16,
+      "parenthetical": 2,
+      "distinct": 16,
+      "matches": []
+    }
+  },
+  "totalRub": 67.54112993
+}

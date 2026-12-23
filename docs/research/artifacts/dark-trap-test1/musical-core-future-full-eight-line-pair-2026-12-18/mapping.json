@@ -1,0 +1,32 @@
+{
+  "source": "docs/research/artifacts/dark-trap-test1/musical-core-future-eight-line-pair-2026-12-18",
+  "system_for_both": "current ANCHORS anchors-2.0.0",
+  "execution_order": [
+    {
+      "condition": "free development",
+      "label": 1,
+      "request_sha256": "d8f891ce53eeae4d93ab2bf128410c4b9a42c526c3273a6159a15c72aac2046b",
+      "original_request_sha256": "ebe0f327f683f0bdfabe4c86e3f145d215a5725814950623066cfef37d085b2d"
+    },
+    {
+      "condition": "concrete recurring ending",
+      "label": 2,
+      "request_sha256": "709585f08d9526a6761891598052fa99ea8471a4229ca05994a38d219b11e371",
+      "original_request_sha256": "2a56513900193d4c8b5c31fce2b104bd66941f3af1a59aa8e30b4d983e423d0a"
+    }
+  ],
+  "display_order": [
+    1,
+    2
+  ],
+  "verified_only_extra_construction_differs_within_pair": true,
+  "verified_only_reference_block_changed_from_previous_pair": true,
+  "reference_tracks": [
+    "Future — Codeine Crazy",
+    "Future — Solo"
+  ],
+  "reference_format": "Full user-provided original English lyrics, separate attributed blocks, section labels preserved, unrelated recommendation blocks removed.",
+  "same_model_topic_facets_form_and_parameters": true,
+  "author_prompt": false,
+  "artist_cards": false
+}

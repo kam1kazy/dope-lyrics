@@ -19,6 +19,10 @@
 | `openspec/` | Спеки фич (propose → apply → archive). |
 | `guide/` | Косметика GitHub. Не править без просьбы. |
 
+## Сейчас в работе
+
+[007 · Проверка Musical Core v0.1](tasks/007_musical_core.md) · [План дорожки E](roadmap.md#generation-roadmap) · [Последние куплеты](research/artifacts/musical-core-2026-12-23/verses.md) · [Оценка автора и повторы](research/artifacts/musical-core-2026-12-23/review.md)
+
 ## С чего читать
 
 1. [Vision](./00_vision.md) — что это и зачем

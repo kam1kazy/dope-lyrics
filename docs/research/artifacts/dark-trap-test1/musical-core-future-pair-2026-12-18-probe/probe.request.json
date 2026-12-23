@@ -1,0 +1,1 @@
+{"model":"openai/gpt-6.1-terra","max_tokens":1024,"messages":[{"role":"user","content":"Сколько будет 2 + 2? Ответь одним числом."}]}

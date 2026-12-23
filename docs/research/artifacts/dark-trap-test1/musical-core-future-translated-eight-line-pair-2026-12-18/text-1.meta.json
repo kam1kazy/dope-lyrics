@@ -1,0 +1,36 @@
+{
+  "started_utc": "2026-12-18T10:48:52.056471+00:00",
+  "elapsed_seconds": 38.152,
+  "http_status": 200,
+  "error": null,
+  "request_sha256": "c5bd7d88acd805a9c47707021ad274ba73949d03a43ba51393e69a31fe16b6ab",
+  "response_sha256": "955b6352a1530db70b8f8d09ec7fab73f2309282301836aa25137f1003c680d4",
+  "response_id": "gen_2245156120425951233",
+  "returned_model": "openai/gpt-6.1-terra",
+  "usage": {
+    "prompt_tokens": 3380,
+    "completion_tokens": 1387,
+    "total_tokens": 4767,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1253,
+      "audio_tokens": 0,
+      "image_tokens": null,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 3377,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "server_tool_use": null,
+    "cost_rub": 1.35765444,
+    "cost": 1.35765444,
+    "plugins": null
+  },
+  "cost_rub": 1.35765444,
+  "finish_reason": "stop",
+  "content_present": true,
+  "complete": true
+}

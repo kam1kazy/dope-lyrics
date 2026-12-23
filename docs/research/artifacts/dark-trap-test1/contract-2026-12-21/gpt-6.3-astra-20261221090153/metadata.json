@@ -1,0 +1,43 @@
+{
+  "startedAt": "2026-12-21T09:01:53.626Z",
+  "finishedAt": "2026-12-21T09:02:58.442Z",
+  "endpoint": "https://polza.ai/api/v1/chat/completions",
+  "httpStatus": 200,
+  "ok": true,
+  "requestedModel": "openai/gpt-6.3-astra",
+  "provider": "Polza",
+  "maxTokens": 8192,
+  "messageRoles": [
+    "system",
+    "user"
+  ],
+  "systemChars": 1399,
+  "userChars": 2129,
+  "requestSha256": "e642b5efc370cd0a5d3a5e0857f0e717058e18f12afd6dda1dc5a56b0c71626c",
+  "responseSha256": "21cc8858a3f0c98354a1932d5758fc6278062e680058403deb1ab86f66a5ab18",
+  "responseBytes": 26690,
+  "responseModel": "openai/gpt-6.3-astra",
+  "usage": {
+    "prompt_tokens": 1156,
+    "completion_tokens": 1547,
+    "total_tokens": 2703,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1298,
+      "audio_tokens": 0,
+      "image_tokens": null,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 1153,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "server_tool_use": null,
+    "cost_rub": 8.9158863,
+    "cost": 8.9158863,
+    "plugins": null
+  },
+  "finishReason": "stop"
+}

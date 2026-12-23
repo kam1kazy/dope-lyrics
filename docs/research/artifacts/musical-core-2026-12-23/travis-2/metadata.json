@@ -1,0 +1,28 @@
+{
+  "id": "gen_2246945708797493249",
+  "model": "anthropic/claude-opus-5.5",
+  "ok": true,
+  "endpoint": "https://polza.ai/api/v1/chat/completions",
+  "httpStatus": 200,
+  "startedAt": "2026-12-23T09:20:03.955Z",
+  "finishedAt": "2026-12-23T09:20:23.561Z",
+  "durationMs": 19606,
+  "usage": {
+    "prompt_tokens": 11280,
+    "completion_tokens": 1642,
+    "total_tokens": 12922,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "cached_tokens": 10545,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "server_tool_use": null,
+    "cost_rub": 4.62288236,
+    "cost": 4.62288236,
+    "plugins": null
+  },
+  "requestSha256": "3916288840f7093f9270ad640486bdee566030a7cc747be581e9e7f117ac806d",
+  "responseSha256": "29c3f0db877de5e7dc5a300f98cb2bedd4ddad562a322e2af06ce5cd94480950"
+}

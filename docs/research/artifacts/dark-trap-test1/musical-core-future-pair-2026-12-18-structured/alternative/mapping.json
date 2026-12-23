@@ -1,0 +1,19 @@
+{
+  "source": "docs/research/artifacts/dark-trap-test1/musical-core-future-pair-2026-12-18",
+  "execution_order": [
+    {
+      "frame": "current ANCHORS anchors-2.0.0",
+      "label": 1,
+      "request_sha256": "025266bec631c353ca139b8acbea993537045a8b59e94a6623fb8cb825a4e39c"
+    },
+    {
+      "frame": "experimental musical-associative core, agreed draft",
+      "label": 2,
+      "request_sha256": "8790cc530bdbabd35464df6cfb5e03d4f4fe13b7910c59bbc75d6b2105d7d6ec"
+    }
+  ],
+  "reference_format": "Four separate, attributed excerpts with horizontal separators. Each uses four original lines.",
+  "selection": "alternative",
+  "same_model_theme_facets_form": true,
+  "verified_only_system_differs_within_pair": true
+}

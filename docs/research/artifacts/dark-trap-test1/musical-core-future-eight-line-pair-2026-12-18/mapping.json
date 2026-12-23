@@ -1,0 +1,34 @@
+{
+  "source": "docs/research/artifacts/dark-trap-test1/musical-core-future-pair-2026-12-18-structured/attributed",
+  "source_request": {
+    "frame": "current ANCHORS anchors-2.0.0",
+    "label": 2,
+    "request_sha256": "a160b0354d893c089ebe48a7fa245a48ff3505c01e63a3b210bf56f57b19f1fa"
+  },
+  "system_for_both": "current ANCHORS anchors-2.0.0",
+  "execution_order": [
+    {
+      "condition": "free development",
+      "label": 2,
+      "request_sha256": "ebe0f327f683f0bdfabe4c86e3f145d215a5725814950623066cfef37d085b2d"
+    },
+    {
+      "condition": "concrete recurring ending",
+      "label": 1,
+      "request_sha256": "2a56513900193d4c8b5c31fce2b104bd66941f3af1a59aa8e30b4d983e423d0a"
+    }
+  ],
+  "display_order": [
+    1,
+    2
+  ],
+  "verified_only_extra_construction_differs_within_pair": true,
+  "shared_changes": {
+    "topic": "Тема трека: Мелодичный dark trap. Жизнь на износ, последствия не пугают.",
+    "form": "one verse, 8 lines"
+  },
+  "same_future_excerpts_and_attribution": true,
+  "same_model_facets_parameters": true,
+  "author_prompt": false,
+  "artist_cards": false
+}

@@ -1,0 +1,15 @@
+{
+  "started_utc": "2026-12-18T10:46:16.287002+00:00",
+  "elapsed_seconds": 0.685,
+  "http_status": 403,
+  "error": "HTTPError",
+  "request_sha256": "d8f891ce53eeae4d93ab2bf128410c4b9a42c526c3273a6159a15c72aac2046b",
+  "response_sha256": "6face459b4d6f36b7ada67967a2c71ce2628cd686ae67e5106d1f3a3bce5e637",
+  "response_id": null,
+  "returned_model": null,
+  "usage": {},
+  "cost_rub": null,
+  "finish_reason": null,
+  "content_present": false,
+  "complete": false
+}

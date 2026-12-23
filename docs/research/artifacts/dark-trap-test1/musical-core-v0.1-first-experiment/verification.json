@@ -1,0 +1,23 @@
+{
+  "status": "prepared; awaiting author approval",
+  "controlResponseId": "gen_2246232199871229953",
+  "controlRequest": "../contract-2026-12-21/theme-experiment-run-20261221100448/A/request.json",
+  "controlRequestSha256": "4ba1a6e5c42d2f451e34041eaadc9bdfafcdc09f2199244c8c11a934d245fdcd",
+  "requestSha256": "c7924b385c5a35c3e37d892983b0215bfc5ea45146ed5725c1f9223510bbbb51",
+  "systemSha256": "489bba99e10e38294f3db65e453efa9e53c1b4897b92a325bd8f34ecdc838db2",
+  "systemChars": 27131,
+  "systemUtf8Bytes": 49651,
+  "controlSystemChars": 1399,
+  "userSha256": "584ffbe925d3a96de0b1f0d9219b07337dffb65af0d627f93ba8d3b75288364a",
+  "changedPaths": [
+    "messages[0].content"
+  ],
+  "otherFieldsDeepEqual": true,
+  "model": "anthropic/claude-opus-5.5",
+  "maxTokens": 8192,
+  "plannedRequests": 1,
+  "sourceBoundary": {
+    "startsWith": "1. Что мы вообще создаём",
+    "endsWith": "В ответе возвращай только текст трека. Не объясняй художественные решения, не описывай процесс поиска, не перечисляй использованные приёмы и не добавляй комментарии."
+  }
+}

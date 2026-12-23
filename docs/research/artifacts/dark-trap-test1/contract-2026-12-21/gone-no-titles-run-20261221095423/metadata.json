@@ -1,0 +1,25 @@
+{
+  "startedAt": "2026-12-21T09:54:23.921Z",
+  "finishedAt": "2026-12-21T09:54:24.853Z",
+  "durationMs": 932,
+  "endpoint": "https://polza.ai/api/v1/chat/completions",
+  "httpStatus": 403,
+  "ok": false,
+  "error": null,
+  "provider": "Polza",
+  "requestedModel": "anthropic/claude-opus-5.5",
+  "responseModel": null,
+  "id": null,
+  "maxTokens": 8192,
+  "messageRoles": [
+    "system",
+    "user"
+  ],
+  "systemChars": 1399,
+  "userChars": 1117,
+  "requestSha256": "4e0ac9e8fa7de178e5e5c1212d6629c6ac39fef236fcc7b966b28c0ab434013a",
+  "responseSha256": "098357631a987d84213cb32f2798db7710642b5d7ba6d2571f9520e216c3d7f8",
+  "responseBytes": 262,
+  "usage": null,
+  "finishReason": null
+}

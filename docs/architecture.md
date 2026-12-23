@@ -91,6 +91,102 @@ HTTP: Elysia 1.4 + GraphQL Yoga 5 (не `@elysiajs/graphql-yoga`). Zod env, CORS
 
 После чистой установки: `bun prisma generate` из `server/` (корневой `setup`).
 
+<a id="scratch-contract"></a>
+
+## «С нуля» · фактический технический контракт на 21.12.2026
+
+Источник — текущий код приложения. Исследовательский [контракт музыкального ядра](research/musical-core-design.md#generation-contract) проверяется отдельно. [Опыты 21 декабря](research/creative-research.md#experiments-2026-12-21) и [серия 23 декабря](research/artifacts/musical-core-2026-12-23/README.md) отправлялись напрямую в Polza. В последней серии System — Musical Core v0.1, в User вручную заданы имя и подписанные отрывки. Эти ответы не проходили через штатный подбор и не записывались в AiUsage приложения.
+
+### GraphQL и клиентский запрос
+
+Мутация `WriteFromScratch` передаёт `variables: request` из `useScratchSession`. Фактические GraphQL variables, включая вложенные структуры:
+
+```graphql
+$theme: String!
+$form: TrackFormQuotas!
+$facets: ScratchFacetsInput
+$references: ReferenceFilterInput
+$mode: ScratchMode
+
+input TrackFormQuotas {
+  intro: Int!
+  verse: Int!
+  hook: Int!
+  bridge: Int!
+}
+input ScratchFacetsInput {
+  moods: [LyricMood!]
+  deliveries: [LyricDelivery!]
+  energies: [LyricEnergy!]
+}
+input ReferenceFilterInput {
+  artistIds: [Int!]
+  textIds: [Int!]
+}
+enum ScratchMode { SHELF ANCHORS }
+```
+
+На клиенте `ScratchRequest` содержит все пять полей: `theme: string`, `form: TrackFormQuotas`, `facets: ScratchFacets` (три массива перечислений), `references: ReferenceFilter` (два массива числовых ID) и `mode: ScratchMode`. Серверная сигнатура `writeFromScratch` задаёт `mode: ScratchMode = ANCHORS`; сервис также использует ANCHORS при `null`. Тема обязательна: `requireScratchTheme` отклоняет пустую строку после `trim`. Нулевая форма (все квоты равны нулю) отклоняется. У клиента нет поля выбора модели, прямого System, произвольных инструментов или температуры. Источники: [мутация](../client/src/features/from-scratch/api/queries.ts), [клиентский сеанс](../client/src/features/from-scratch/lib/use-scratch-session.ts), [GraphQL schema](../server/src/graphql/typeDefs.ts), [реализация сервиса](../server/src/modules/ai/scratch/scratch.service.ts).
+
+**Форма.** Квоты — целые неотрицательные количества четырёхстрочных строф для каждого появления части. В коде `TRACK_FRAME`: интро → куплет → хук → куплет → бридж → хук. Нулевые части пропускаются, второй хук обозначается как повтор первого. Например, `verse: 4` задаёт 16 строк в каждом из двух куплетов. Ручная экспериментальная форма «Куплет — 16 строк» задавала один куплет напрямую в HTTP User. [Квоты и порядок частей](../server/src/modules/lyrics/track-assemble.ts) · [Формирование User](../server/src/modules/ai/scratch/request.ts).
+
+**Фильтры.** `artistIds` и `textIds` ограничивают полку текущего пользователя, максимум по три ID каждого вида. Без выбора доступна вся его полка. При активном фильтре пул состоит из выбранных артистов и артистов выбранных текстов. Если у артиста явно выбраны конкретные тексты, остаются только они. У артиста, выбранного без конкретных текстов, доступен его набор эталонов. [Загрузка и фильтр](../server/src/modules/ai/artists/load.ts) · [Клиентский фильтр](../client/src/shared/lib/reference-filter.ts).
+
+### Выход и сохранение
+
+Результат `writeFromScratch` соответствует GraphQL `ScratchResult!`:
+
+```graphql
+type ScratchSource {
+  textId: Int!
+  artistName: String!
+  title: String
+}
+type ScratchCloseLine {
+  line: Int!
+  sourceLine: String!
+  artistName: String!
+}
+type ScratchResult {
+  aiText: String!
+  usageId: Int!
+  sources: [ScratchSource!]!
+  collage: String!
+  close: [ScratchCloseLine!]!
+}
+```
+
+`aiText` — текст генерации, `usageId` — запись расхода, `sources` — использованные эталоны, `collage` — склейка для показа, `close` — результаты проверки близости (индекс строки с нуля, без пустых строк и меток частей). [Схема](../server/src/graphql/typeDefs.ts) · [Типы клиента](../client/src/features/from-scratch/api/queries.ts) · [Сервис](../server/src/modules/ai/scratch/scratch.service.ts).
+
+При сохранении клиент формирует `ScratchTextGeneration`:
+
+```ts
+type ScratchTextGeneration = {
+  kind: 'scratch';
+  mode: ScratchMode | null;
+  form: TrackFormQuotas;
+  facets: ScratchFacets;
+  references: ReferenceFilter;
+  picked: ScratchPickedReference[];
+};
+// ScratchPickedReference = { textId: number; artistName: string; title: string | null }
+```
+
+`picked` формируется по `sources` ответа. Объект сериализуется в строку `generation` и передаётся вместе с `theme`, `aiText`, `usageId` в `CreateScratchTrackText`. `theme` передаётся отдельным обязательным полем. `mode: null` поддерживается для старых сохранённых текстов. [Определение и парсинг](../client/src/features/track-texts/lib/generation.ts) · [Сохранение на клиенте](../client/src/features/from-scratch/lib/use-scratch-session.ts) · [Хранение на сервере](../server/src/modules/track-texts/track-texts.service.ts).
+
+### Серверный запрос к модели
+
+`writeFromScratch` через resolver строит запрос: загружает собственную полку пользователя и текущий промпт из настроек, подбирает отрывки, формирует System и User, вызывает `callModel` с `kind: 'SCRATCH'`, версией рамки и `env.AI_MAX_TOKENS`. Модель берётся из серверного `env.AI_MODEL` внутри `buildCompletionBody`; выбор Opus для дальнейших исследований не означает изменения этой настройки. HTTP-тело для обычного scratch-вызова содержит `model`, `max_tokens`, два `messages` (`system`, `user`). Карточки артистов загружаются с полкой, но в штатный User попадают склейка, тема, грани, форма и при наличии авторский промпт. [Сервис](../server/src/modules/ai/scratch/scratch.service.ts) · [Polza-клиент](../server/src/modules/ai/model/polza.client.ts) · [Сборка User](../server/src/modules/ai/scratch/request.ts).
+
+Оба существующих режима используют общий System с разными подходами к эталонам:
+
+| `ScratchMode` | Название в UI | Версия действующей рамки | Назначение |
+| --- | --- | --- | --- |
+| `ANCHORS` | Якоря | `anchors-2.0.0` | Поиск и перенос эффекта конкретной находки |
+| `SHELF` | Приёмы | `4.0.0` | Общий художественный язык склейки и свободное развитие темы |
+
+[Рамки](../server/src/modules/ai/scratch/frame.ts) · [Названия режимов](../client/src/features/track-texts/lib/generation.ts). Экспериментальный System 1399 символов и ручной User 21 декабря находятся в сохранённых HTTP-запросах. В частности, отсутствие темы в опыте B допустимо в этом ручном запросе, тогда как текущий GraphQL-сервис требует непустую тему. Связь экспериментального Musical Core v0.1 с режимами и контрактом приложения будет предметом отдельного проектирования после художественной проверки.
+
 ## Техдолг
 
 | Тема | Зачем помнить |
